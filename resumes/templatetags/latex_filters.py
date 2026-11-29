@@ -31,7 +31,7 @@ def _tex_inline(text):
     pos = 0
     for m in _LATIN_RUN.finditer(text):
         out.append(_escape(text[pos:m.start()]))
-        out.append(r"\lr{" + _escape(m.group()) + "}")
+        out.append(_wrap(m.group()))
         pos = m.end()
     out.append(_escape(text[pos:]))
     return "".join(out)
@@ -63,3 +63,18 @@ def shorturl(value):
     text = re.sub(r"^https?://", "", text, flags=re.I)
     text = re.sub(r"^www\.", "", text, flags=re.I)
     return text.rstrip("/")
+
+_HAS_LETTER = re.compile(r"[A-Za-z@]")
+
+
+def _wrap(run):
+    # digit-only runs are left to xepersian so they print as Persian digits
+    if not _HAS_LETTER.search(run):
+        return _escape(run)
+    return r"\lr{" + _escape(run) + "}"
+
+
+@register.filter
+def texlatin(value):
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
+    return r"\lr{" + _escape(text) + "}"

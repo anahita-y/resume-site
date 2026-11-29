@@ -38,7 +38,7 @@
 \meta{ {{ resume.get_status_display|tex }}{% if resume.collaboration %} -- {{ resume.collaboration|tex }}{% endif %} }\par
 \vspace{4pt}
 {\small
-{{ resume.phone|tex }} \quad|\quad {{ resume.email|tex }}\par
+{{ resume.phone|texlatin }} \quad|\quad {{ resume.email|tex }}\par
 {% if resume.github or resume.linkedin %}{% if resume.github %}{{ resume.github|shorturl|tex }}{% endif %}{% if resume.github and resume.linkedin %} \quad|\quad {% endif %}{% if resume.linkedin %}{{ resume.linkedin|shorturl|tex }}{% endif %}\par{% endif %}
 }\par
 
