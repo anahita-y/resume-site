@@ -6,16 +6,24 @@
 \definecolor{brand}{HTML}{12458F}
 \definecolor{muted}{HTML}{6B7280}
 {% endverbatim %}
-\settextfont[Path={{ font_dir }}, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}
-\setlatintextfont[Path={{ font_dir }}, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}
+{{ font_setup }}
+% فونت لاتین و عدد: Latin Modern (ظاهر کلاسیک LaTeX).
+% اگر کامپایل خطای «font not found» داد، این خط را پاک کن و خط بعدی را از حالت کامنت دربیاور:
+\setlatintextfont[Scale=MatchLowercase]{Latin Modern Roman}
+%\setlatintextfont[Path={{ font_dir }}, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}
 {% verbatim %}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\linespread{1.25}
+\setlength{\parskip}{0pt}
+\setlength{\leftmargini}{1.4em}
+\setlength{\partopsep}{0pt}
+\setlength{\parsep}{0pt}
+\linespread{1.2}
 \newcommand{\sectiontitle}[1]{%
-  \par\vspace{18pt}{\large\bfseries\color{brand} #1}\par\vspace{3pt}%
-  {\color{brand}\hrule height 0.8pt}\vspace{9pt}}
+  \par\vspace{14pt}{\large\bfseries\color{brand} #1}\par\nopagebreak[4]\vspace{3pt}%
+  {\color{brand}\hrule height 0.8pt}\nopagebreak[4]\vspace{8pt}}
 \newcommand{\meta}[1]{{\small\color{muted} #1}}
+\newcommand{\lbl}[1]{\textbf{\color{brand}#1:}}
 
 \begin{document}
 {% endverbatim %}
@@ -35,25 +43,27 @@
 }\par
 
 {% if resume.summary %}\sectiontitle{درباره من}
-{{ resume.summary|tex }}\par{% endif %}
+{{ resume.summary|texlines }}\par{% endif %}
 
 {% if resume.educations.all %}\sectiontitle{تحصیلات}
-{% for ed in resume.educations.all %}\textbf{ {{ ed.get_degree_display|tex }} {{ ed.field|tex }} }\hfill \meta{ {{ ed.start_year|tex }} -- {% if ed.end_year %}{{ ed.end_year|tex }}{% else %}تاکنون{% endif %} }\\
+{% for ed in resume.educations.all %}\textbf{ {{ ed.get_degree_display|tex }} {{ ed.field|tex }} }\hfill \meta{ {{ ed.start_year|tex }} -- {% if ed.end_year %}{{ ed.end_year|tex }}{% else %}تاکنون{% endif %} }\par
 {{ ed.university|tex }}{% if ed.gpa %} \quad \meta{ معدل {{ ed.gpa|tex }} }{% endif %}\par\vspace{8pt}
 {% endfor %}{% endif %}
 
 {% if resume.experiences.all %}\sectiontitle{تجربه‌ها}
 {% for e in resume.experiences.all %}\textbf{ {{ e.title|tex }} }{% if e.organization %} -- {{ e.organization|tex }}{% endif %}{% if e.period %}\hfill \meta{ {{ e.period|tex }} }{% endif %}\par
-{% if e.situation or e.task %}{{ e.situation|tex }} {{ e.task|tex }}\par
-{% endif %}{% if e.action or e.result %}\begin{itemize}\setlength{\itemsep}{0pt}
-{% if e.action %}\item {{ e.action|tex }}
-{% endif %}{% if e.result %}\item {{ e.result|tex }}
-{% endif %}\end{itemize}{% endif %}\vspace{8pt}
+{% if e.situation %}\lbl{موقعیت} {{ e.situation|texlines }}\par
+{% endif %}{% if e.task %}\lbl{وظیفه} {{ e.task|texlines }}\par
+{% endif %}{% if e.action %}\lbl{اقدام}\par\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
+{{ e.action|texitems }}
+\end{itemize}{% endif %}{% if e.result %}\lbl{نتیجه}\par\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
+{{ e.result|texitems }}
+\end{itemize}{% endif %}\vspace{8pt}
 {% endfor %}{% endif %}
 
 {% if resume.projects.all %}\sectiontitle{پروژه‌ها}
 {% for p in resume.projects.all %}\textbf{ {{ p.title|tex }} }{% if p.link %}\hfill \meta{ {{ p.link|shorturl|tex }} }{% endif %}\par
-{% if p.description %}{{ p.description|tex }}\par{% endif %}\vspace{8pt}
+{% if p.description %}{{ p.description|texlines }}\par{% endif %}\vspace{8pt}
 {% endfor %}{% endif %}
 
 {% if resume.skills.all or resume.other_skills %}\sectiontitle{مهارت‌ها}
@@ -66,5 +76,12 @@
 {% for a in resume.awards.all %}\textbf{ {{ a.title|tex }} }{% if a.issuer %} -- {{ a.issuer|tex }}{% endif %}{% if a.date %}\hfill \meta{ {{ a.date|tex }} }{% endif %}\par
 {% if a.link %}\meta{ {{ a.link|shorturl|tex }} }\par{% endif %}\vspace{6pt}
 {% endfor %}{% endif %}
+{% if resume.motivation_letter %}
+\newpage
+\sectiontitle{انگیزه‌نامه}
+{\setlength{\parskip}{6pt}{{ resume.motivation_letter|texlines }}\par}
+\vspace{16pt}
+\hfill \textbf{ {% filter tex %}{{ resume.first_name }} {{ resume.last_name }}{% endfilter %} }\par
+{% endif %}
 
 \end{document}{% endautoescape %}

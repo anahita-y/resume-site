@@ -4,31 +4,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>رزومه ثبت شد</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% if request.GET.edited %}تغییرات ذخیره شد{% else %}رزومه ثبت شد{% endif %}</title>
   <style>
     body { margin: 0; font-family: Vazirmatn, Tahoma, sans-serif; background: linear-gradient(180deg, #e8eff9 0, #f5f7fb 320px); color: #1f2937; }
-    .box { max-width: 560px; margin: 48px auto; background: #fff; border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: 0 4px 18px rgba(18,69,143,.10); border-bottom: 4px solid #12458f; }
-    .logos { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .logos img.uni { height: 90px; }
-    .logos img.assoc { height: 66px; }
-    h1 { color: #12458f; font-size: 22px; }
-    p { color: #6b7280; line-height: 1.9; }
-    a.btn { display: inline-block; margin-top: 12px; background: linear-gradient(90deg, #12458f, #2d6cdf); color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; }
+    .box { max-width: 560px; margin: 32px auto; background: #fff; border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: 0 4px 18px rgba(18,69,143,.10); border-bottom: 4px solid #12458f; }
+    .logos { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .logos img.uni { height: 90px; max-width: 48%; object-fit: contain; }
+    .logos img.assoc { height: 66px; max-width: 48%; object-fit: contain; }
+    h1 { color: #12458f; font-size: 22px; margin-bottom: 4px; }
+    p { color: #6b7280; line-height: 1.9; margin: 10px 0 0; }
+    .name { color: #1f2937; font-weight: 700; }
+    .warn { background: #fff8e6; border: 1.5px solid #f0d58c; color: #7a5b00; border-radius: 12px; padding: 10px 16px; margin-top: 16px; font-size: 14px; text-align: right; }
+    .note { font-size: 13px; margin-top: 18px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+    a.btn { display: inline-block; background: linear-gradient(90deg, #12458f, #2d6cdf); color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; }
+    a.btn.secondary { background: #fff; color: #12458f; border: 1.5px solid #12458f; padding: 10.5px 26px; }
+    @media (max-width: 560px) {
+      .box { margin: 16px; padding: 24px 16px; }
+      .logos img.uni { height: 72px; }
+      .logos img.assoc { height: 54px; }
+    }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="logos">
-      <img class="uni" src="{% static 'resumes/img/logo_university.jpg' %}" alt="">
-      <img class="assoc" src="{% static 'resumes/img/logo_association.jpg' %}" alt="">
+      <img class="uni" src="{% static 'resumes/img/logo_university.jpg' %}" alt="دانشگاه شهرکرد">
+      <img class="assoc" src="{% static 'resumes/img/logo_association.jpg' %}" alt="انجمن علمی هوش مصنوعی">
     </div>
-    <h1>رزومه‌ات با موفقیت ثبت شد ✅</h1>
-    {% if resume.pdf %}
-      <p>فایل PDF رزومه‌ات آماده است. می‌تونی همین حالا دانلودش کنی.</p>
-      <a class="btn" href="{% url 'resumes:download' resume.token %}">دانلود رزومه (PDF)</a>
+
+    {% if request.GET.edited %}
+      <h1>تغییرات با موفقیت ذخیره شد ✅</h1>
+      <p><span class="name">{{ resume.first_name }} {{ resume.last_name }}</span>، اطلاعات به‌روزشده‌ات ذخیره شد.</p>
     {% else %}
-      <p>اطلاعاتت ثبت شد، ولی ساخت فایل PDF با مشکل مواجه شد. نگران نباش؛ رزومه‌ات برات ارسال می‌شه.</p>
+      <h1>رزومه‌ات با موفقیت ثبت شد ✅</h1>
+      <p><span class="name">{{ resume.first_name }} {{ resume.last_name }}</span>، اطلاعاتت ذخیره شد و لازم نیست دوباره فرم را پر کنی.</p>
     {% endif %}
+
+    {% if resume.pdf %}
+      <p>فایل PDF رزومه‌ات آماده است. می‌توانی همین حالا دانلودش کنی.</p>
+    {% else %}
+      <div class="warn">
+        ساخت فایل PDF با مشکل مواجه شد، ولی اطلاعاتت ثبت شده است.
+        می‌توانی با دکمه‌ی «ویرایش اطلاعات» دوباره ذخیره کنی تا ساخت فایل دوباره امتحان شود،
+        و اگر باز هم ساخته نشد با انجمن علمی هوش مصنوعی تماس بگیر.
+      </div>
+    {% endif %}
+
+    <div class="actions">
+      {% if resume.pdf %}<a class="btn" href="{% url 'resumes:download' resume.token %}">دانلود رزومه (PDF)</a>{% endif %}
+      <a class="btn secondary" href="{% url 'resumes:edit' resume.token %}">ویرایش اطلاعات</a>
+    </div>
+
+    <p class="note">لینک این صفحه و لینک ویرایش مخصوص رزومه‌ی توست و شامل اطلاعات شخصی‌ات است؛ آن را برای دیگران نفرست. هر کس این لینک را داشته باشد می‌تواند اطلاعاتت را ببیند و تغییر بدهد.</p>
   </div>
 </body>
 </html>

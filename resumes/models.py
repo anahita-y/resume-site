@@ -33,6 +33,24 @@ class WorkCondition(models.Model):
         return self.name
 
 
+MBTI_CHOICES = [(t, t) for t in [
+    "INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
+    "ISTJ", "ISFJ", "ESTJ", "ESFJ", "ISTP", "ISFP", "ESTP", "ESFP",
+]]
+
+BELBIN_CHOICES = [
+    ("plant", "مبتکر (Plant)"),
+    ("resource_investigator", "جستجوگر منابع (Resource Investigator)"),
+    ("coordinator", "هماهنگ‌کننده (Coordinator)"),
+    ("shaper", "شکل‌دهنده (Shaper)"),
+    ("monitor_evaluator", "ارزیاب (Monitor Evaluator)"),
+    ("teamworker", "همکار تیمی (Teamworker)"),
+    ("implementer", "مجری (Implementer)"),
+    ("completer_finisher", "تکمیل‌کننده (Completer Finisher)"),
+    ("specialist", "متخصص (Specialist)"),
+]
+
+
 class Resume(models.Model):
     first_name = models.CharField("نام" , max_length = 50)
     last_name = models.CharField("نام خانوادگی" , max_length = 50)
@@ -53,6 +71,12 @@ class Resume(models.Model):
     interests = models.ManyToManyField(Interest , verbose_name = "حوزه‌های مورد علاقه" , blank = True)
     work_types = models.ManyToManyField(WorkCondition , verbose_name = "شرایط کاری مورد نظر" , blank = True)
     future_plan = models.TextField("برنامه‌ی آینده" , blank = True)
+    motivation_letter = models.TextField("انگیزه‌نامه" , blank = True)
+    # نتیجه‌ی آزمون‌ها: فقط در پایگاه داده ذخیره می‌شود و در PDF نمی‌آید.
+    # blank=True است تا رزومه‌های قدیمی مشکلی نداشته باشند؛ اجباری بودن در فرم (forms.py) اعمال می‌شود.
+    mbti_type = models.CharField("نتیجه‌ی آزمون MBTI" , max_length = 4 , choices = MBTI_CHOICES , blank = True)
+    belbin_primary = models.CharField("نقش اصلی بلبین" , max_length = 30 , choices = BELBIN_CHOICES , blank = True)
+    belbin_secondary = models.CharField("نقش دوم بلبین" , max_length = 30 , choices = BELBIN_CHOICES , blank = True)
     created_at = models.DateField("تاریخ ثبت" , auto_now_add = True)
     token = models.UUIDField(default = uuid.uuid4 ,editable = False , db_index = True)
     pdf = models.FileField("فایل PDF" ,  upload_to = "resume_pdfs/" , blank = True)

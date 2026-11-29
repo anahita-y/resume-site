@@ -7,12 +7,25 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.template.loader import render_to_string
 
+FONTS = {
+    "vazirmatn": (
+        r"\settextfont[Path=FONT_DIR, Extension=.ttf, "
+        r"UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}"
+    ),
+    "xbzar": (
+        r"\settextfont[Path=FONT_DIR, Extension=.ttf, "
+        r"UprightFont=*-Regular, BoldFont=*-Bold, "
+        r"ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]{XBZar}"
+    ),
+}
 
-def build_resume_pdf(resume):
+def build_resume_pdf(resume, font="xbzar"):
     base = Path(__file__).resolve().parent / "static" / "resumes"
+    font_dir = (base / "fonts").as_posix() + "/"
     context = {
         "resume": resume,
-        "font_dir": (base / "fonts").as_posix() + "/",
+        "font_dir": font_dir,
+        "font_setup": FONTS[font].replace("FONT_DIR", font_dir),
         "logo_uni_arg": "{" + (base / "img" / "logo_university.jpg").as_posix() + "}",
         "logo_assoc_arg": "{" + (base / "img" / "logo_association.jpg").as_posix() + "}",
     }
@@ -23,7 +36,8 @@ def build_resume_pdf(resume):
         (tmp_dir / "resume.tex").write_text(source, encoding="utf-8")
 
         proc = subprocess.run(
-            ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "resume.tex"],
+            ["xelatex", "-no-shell-escape", "-interaction=nonstopmode",
+             "-halt-on-error", "resume.tex"],
             cwd=tmp, capture_output=True, text=True, timeout=180,
         )
         pdf_path = tmp_dir / "resume.pdf"

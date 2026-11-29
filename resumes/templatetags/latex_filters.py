@@ -14,6 +14,8 @@ _SPECIAL = {
     "}": r"\}",
     "~": r"\textasciitilde{}",
     "^": r"\textasciicircum{}",
+    "[": "{[}",
+    "]": "{]}",
 }
 
 _LATIN_RUN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9@._/:+#%&=?~\- ]*[A-Za-z0-9/.+#])?")
@@ -23,9 +25,8 @@ def _escape(text):
     return "".join(_SPECIAL.get(ch, ch) for ch in text)
 
 
-@register.filter
-def tex(value):
-    text = re.sub(r"\s*[\r\n]+\s*", " ", str(value or "")).strip()
+def _tex_inline(text):
+
     out = []
     pos = 0
     for m in _LATIN_RUN.finditer(text):
@@ -34,6 +35,26 @@ def tex(value):
         pos = m.end()
     out.append(_escape(text[pos:]))
     return "".join(out)
+
+
+def _lines(value):
+    return [l.strip() for l in str(value or "").splitlines() if l.strip()]
+
+
+@register.filter
+def tex(value):
+    text = re.sub(r"\s*[\r\n]+\s*", " ", str(value or "")).strip()
+    return _tex_inline(text)
+
+
+@register.filter
+def texlines(value):
+    return r"\par ".join(_tex_inline(l) for l in _lines(value))
+
+
+@register.filter
+def texitems(value):
+    return "\n".join(r"\item " + _tex_inline(l) for l in _lines(value))
 
 
 @register.filter
