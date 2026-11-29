@@ -23,7 +23,6 @@ EXPERIENCE_HINT = (
 
 
 def _formsets(data, resume):
-    # هر آیتم: (عنوان بخش، فرم‌ست، توضیح کوتاه)
     return [
         ("تحصیلات", EducationFormSet(data, instance=resume), ""),
         ("تجربه‌ها", ExperienceFormSet(data, instance=resume), EXPERIENCE_HINT),

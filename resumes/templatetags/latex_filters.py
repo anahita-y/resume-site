@@ -68,7 +68,6 @@ _HAS_LETTER = re.compile(r"[A-Za-z@]")
 
 
 def _wrap(run):
-    # digit-only runs are left to xepersian so they print as Persian digits
     if not _HAS_LETTER.search(run):
         return _escape(run)
     return r"\lr{" + _escape(run) + "}"

@@ -72,8 +72,6 @@ class Resume(models.Model):
     work_types = models.ManyToManyField(WorkCondition , verbose_name = "شرایط کاری مورد نظر" , blank = True)
     future_plan = models.TextField("برنامه‌ی آینده" , blank = True)
     motivation_letter = models.TextField("انگیزه‌نامه" , blank = True)
-    # نتیجه‌ی آزمون‌ها: فقط در پایگاه داده ذخیره می‌شود و در PDF نمی‌آید.
-    # blank=True است تا رزومه‌های قدیمی مشکلی نداشته باشند؛ اجباری بودن در فرم (forms.py) اعمال می‌شود.
     mbti_type = models.CharField("نتیجه‌ی آزمون MBTI" , max_length = 4 , choices = MBTI_CHOICES , blank = True)
     belbin_primary = models.CharField("نقش اصلی بلبین" , max_length = 30 , choices = BELBIN_CHOICES , blank = True)
     belbin_secondary = models.CharField("نقش دوم بلبین" , max_length = 30 , choices = BELBIN_CHOICES , blank = True)
